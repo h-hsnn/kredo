@@ -84,7 +84,7 @@
 }
 
 .dark {
-  --background: rgb(10, 10, 10);
+  --background: oklch(0.1539 0.0021 106.64);
   --foreground: oklch(95.955% 0.00806 254.091);
   --card: oklch(18.483% 0.01207 254.168);
   --card-foreground: oklch(0.8098 0.0404 253.05);
@@ -117,14 +117,29 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+  
   body {
     @apply bg-background text-foreground;
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.6;
   }
-  html {
-    @apply font-sans;
+  .meta-text, small, .caption, nav a, button {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem; 
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    font-weight: 500;
+    letter-spacing: -0.02em;
   }
 }
