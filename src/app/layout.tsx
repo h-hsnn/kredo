@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Stack_Sans_Notch } from "next/font/google";
+import { Stack_Sans_Notch, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
+import { Header } from "../components/layout/header";
+import { Footer } from "../components/layout/footer";
 
 const stackSansNotch = Stack_Sans_Notch({
   subsets:['latin'],
@@ -10,16 +12,17 @@ const stackSansNotch = Stack_Sans_Notch({
   display: "swap",
 });
 
+const inter = Inter({
+  subsets:['latin'],
+  variable: "--font-inter",
+  display: "swap",
+})
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+const jetbrainsMono = JetBrains_Mono({
+  subsets:['latin'],
+  variable: "--font-jetbrains-mono",
+  display: "swap",
+})
 
 export const metadata: Metadata = {
   title: "Kredo",
@@ -30,10 +33,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={cn("h-full antialiased", geistSans.variable, geistMono.variable, stackSansNotch.variable)}
+      className={cn("h-full antialiased", stackSansNotch.variable, inter.variable, jetbrainsMono.variable)}
       suppressHydrationWarning
     >
-      <body className={cn("min-h-screen antialiased bg-background font-sans", stackSansNotch.variable, geistSans.variable)}>{children}</body>
+      <body className={cn("dark min-h-screen antialiased bg-background font-sans", stackSansNotch.variable, jetbrainsMono.variable)}>
+        <Header/>
+        {children}
+        <Footer/>
+      </body>
     </html>
   );
 }
