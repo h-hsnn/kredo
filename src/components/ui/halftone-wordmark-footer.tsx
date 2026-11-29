@@ -23,7 +23,7 @@ export interface HalftonePalette {
   warm: string
 }
 
-export type HalftonePreset = "night" | "paper" | "ember" | "cobalt"
+export type HalftonePreset = "night" | "paper" | "ember" | "cobalt" | "kredo"
 
 export interface FooterLink {
   label: string
@@ -77,6 +77,7 @@ const PRESETS: { [K in HalftonePreset]: HalftonePalette } = {
   paper: { background: "#efebe3", ink: "#17150f", warm: "#c2361c" },
   ember: { background: "#160a06", ink: "#f2c48c", warm: "#ff5a1f" },
   cobalt: { background: "#0d1b4d", ink: "#dfe7ff", warm: "#ffcd3c" },
+  kredo: { background: "#0c0c0b", ink: "#afc3db", warm: "#2f5d95"},
 }
 
 const DEFAULT_COLUMNS: FooterColumn[] = [
@@ -185,7 +186,7 @@ export default function HalftoneWordmarkFooter({
   meta = "©2026 · Iozera / World",
   columns = DEFAULT_COLUMNS,
   backToTop = true,
-  preset = "night",
+  preset = "kredo",
   palette,
   dotGap = 6,
   radius = 80,
