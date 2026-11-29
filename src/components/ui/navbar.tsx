@@ -141,7 +141,7 @@ export function GlassmorphismNavBar({
                                 <div className="flex flex-col gap-4 mt-8 px-6">
                                     {items.map((item) => (
                                         <a 
-                                        className={cn("min-h-11 relative cursor-pointer text-sm font-light px-6 py-2 rounded-full transition-all duration-300 text-primary/70 hover:text-foreground hover:bg-primary/50")}
+                                        className={cn("min-h-11 relative cursor-pointer text-xs font-mono px-6 py-2 rounded-full transition-all duration-300 text-primary/70 hover:text-foreground hover:bg-primary/50")}
                                         onClick={() => setOpen(false)}
                                         href={item.url} key={item.name}>
                                             <span>{item.name}</span>
