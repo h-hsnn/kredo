@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { Header } from "../components/layout/header";
 import { Footer } from "../components/layout/footer";
 
+// Fonts
 const stackSansNotch = Stack_Sans_Notch({
   subsets:['latin'],
   weight:['300', '400', '500', '600'],
@@ -24,6 +25,7 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 })
 
+// Metadata
 export const metadata: Metadata = {
   title: "Kredo",
   description: "Money that protects itself.",
