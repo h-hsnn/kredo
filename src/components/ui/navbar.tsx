@@ -2,7 +2,7 @@
 
 import { motion, LayoutGroup } from 'motion/react'
 import { useEffect, useState } from 'react'
-import { IconSquareRoundedPercentage } from '@tabler/icons-react'
+import { IconSparkle  } from '@tabler/icons-react'
 import { Sheet, SheetTrigger, SheetContent } from '@/components/ui/sheet'
 import { Button } from "@/components/ui/button"
 import { cn } from '@/lib/utils'
@@ -26,6 +26,9 @@ export function GlassmorphismNavBar({
         const [open, setOpen] = useState(false)
         const [isScrolled, setIsScrolled] = useState(false)
 
+        // local visual state
+        const [activeVisualPath, setActiveVisualPath] = useState(pathname)
+
         // for scroll based transparency
         useEffect(() => {
             const handleScroll = () => {
@@ -40,10 +43,18 @@ export function GlassmorphismNavBar({
             }
         })
 
+        // syncing visual state with actial path
+        useEffect(() => {
+            const raf = requestAnimationFrame(() =>{
+                setActiveVisualPath(pathname)
+            })
+            return() => cancelAnimationFrame(raf)
+        }, [pathname])
+
         return (
             <div>
+                {/* Desktop */}
                 <LayoutGroup id='kredo-nav-lamp'>
-                    {/* Desktop */}
                     <div
                         className={cn(
                             "hidden md:flex fixed top-0 left-1/2 -translate-x-1/2 z-50 mb-6 sm:pt-6",
@@ -60,7 +71,7 @@ export function GlassmorphismNavBar({
                                 WebkitBackdropFilter: "blur(20px) saturate(180%)",
                             }}>
                                 {items.map((item) => {
-                                    const isActive = pathname === item.url
+                                    const isActive = activeVisualPath === item.url
 
                                     return (
 
@@ -125,39 +136,65 @@ export function GlassmorphismNavBar({
                 
                 {/* Mobile */}
                 <div className={cn(
-                    "fixed top-0 left-1/2 -translate-x-1/2 z-50 flex md:hidden pt-6",
+                    "fixed z-50 flex md:hidden pt-6",
                     classname
                     )}>
 
                     <Sheet onOpenChange={setOpen} open={open}>
                         <SheetTrigger 
-                        className={cn("m-auto bg-foreground/10")}
+                        className={cn(
+                            "fixed top-6 right-4",
+                            "flex items-center justify-center p-3 rounded-full backdrop-blur-xl",
+                            "border border-muted/10 bg-foreground/5 shadow-lg",
+                            "hover:bg-foreground/10 transition-colors duration-300"
+                        )}
                         render={<Button variant="outline"/>}>
-                            <IconSquareRoundedPercentage />
+                            <IconSparkle size={24} strokeWidth={2}/>
                         </SheetTrigger>
 
-                        <SheetContent className={"bg-foreground/5 border border-muted/10 backdrop-blur-xl"}>
-                            <motion.div
-                                initial={{ x: "100%" }}
-                                transition={{
-                                    type: "spring",
-                                    stiffness: 300,
-                                    damping: 30,
-                                }}
-                                animate={{ x: 0 }}
-                                exit={{ x: "100%" }}>
-                                <div className="flex flex-col gap-4 mt-8 px-6">
-                                    {items.map((item) => (
-                                        <a 
-                                        className={cn("min-h-11 relative cursor-pointer text-xs px-6 py-2 rounded-full transition-all duration-300 text-primary/70 hover:text-foreground hover:bg-primary/50")}
-                                        onClick={() => setOpen(false)}
-                                        href={item.url} key={item.name}>
+                        <SheetContent 
+                            side="top"
+                            className={cn(
+                                "w-full sm:w-95 h-[calc(100ch-4rem)]",
+                                "bg-foreground/5 backdrop-blur-xl",
+                                "border-b border-muted/10",
+                                "p-6 pt-20 text-foreground"
+                            )}
+                        >
+                            <nav className="flex flex-col gap-2 mt-8">
+                                {items.map((item) => {
+                                    const isActive = activeVisualPath === item.url;
+
+                                    return(
+                                        <Link
+                                            key={item.name}
+                                            href={item.url}
+                                            onClick={() => setOpen(false)}
+                                            className={cn(
+                                                "group relative flex items-center px-4 py-3 rounded-lg",
+                                                "transition-all duration-300 ease-out",
+                                                isActive
+                                                ? "bg-primary/10 text-primary"
+                                                : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                                            )}
+                                        >
+
+                                            {isActive && (
+                                                <motion.div
+                                                    layoutId="mobile-active-bar"
+                                                    className="absolute left-0 -translate-x-1/2 w-1 h-4 bg-primary rounded-r-full"
+                                                />
+                                            )}
+
                                             <span>{item.name}</span>
-                                        </a>
-                                    ))} 
-                                </div>
-                            </motion.div>
-                            
+                                        </Link>
+                                    )
+                                })}
+                            </nav>
+
+                            <div className="mt-auto pt-8 border-t border-muted/10 flex justify-between items-center">
+                                <p className="text-xs font-mono text-muted-foreground">© Kredo 2026</p>
+                            </div>                        
                                                            
                         </SheetContent>
                     </Sheet>
