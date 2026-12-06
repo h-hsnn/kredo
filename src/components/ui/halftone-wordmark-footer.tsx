@@ -181,7 +181,7 @@ const HWF_CSS = `
 `
 
 export default function HalftoneWordmarkFooter({
-  wordmark = "kredo",
+  wordmark = "Kredo",
   label = "Kredo Studio",
   meta = "©2026 · Iozera / World",
   columns = DEFAULT_COLUMNS,
