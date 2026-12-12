@@ -4,7 +4,7 @@ import * as React from "react"
 import { Dialog as SheetPrimitive } from "@base-ui/react/dialog"
 import { cn } from "cn"
 
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/ui/origin-ui-button"
 import { IconX } from "@tabler/icons-react"
 
 function Sheet({ ...props }: SheetPrimitive.Root.Props) {
@@ -64,9 +64,8 @@ function SheetContent({
             data-slot="sheet-close"
             render={
               <Button
-                variant="ghost"
-                className="absolute top-6 right-6"
-                size="icon-sm"
+                variant="outline"
+                className="absolute top-6 right-4 border border-muted/10 bg-foreground/5 shadow-lg rounded-full backdrop-blur-xl hover:bg-foreground/10 transition-colors duration-300"
               />
             }
           >
