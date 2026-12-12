@@ -4,7 +4,7 @@ import { motion, LayoutGroup } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { IconSparkle  } from '@tabler/icons-react'
 import { Sheet, SheetTrigger, SheetContent } from '@/components/ui/sheet'
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/ui/origin-ui-button"
 import { cn } from '@/lib/utils'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -153,7 +153,7 @@ export function GlassmorphismNavBar({
                         </SheetTrigger>
 
                         <SheetContent 
-                            side="top"
+                            side="right"
                             className={cn(
                                 "w-full sm:w-95 h-[calc(100ch-4rem)]",
                                 "bg-foreground/5 backdrop-blur-xl",
