@@ -1,10 +1,11 @@
 "use client"
 
 import { useEffect, useRef, useState } from 'react'
-import { motion, useMotionTemplate, useScroll, useTransform } from 'motion/react'
+import { motion, useMotionTemplate, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform } from 'motion/react'
 import Heatwave from '../ui/Heatwave'
 import { Gradient } from '../ui/card-mesh'
 import { NfcIcon } from '../ui/nfc-icon'
+import { cn } from '@/lib/utils'
 
 // Heatwave hero background
 function Hero() {
@@ -39,7 +40,7 @@ export default function HeroJourney(){
         target: ref,
         offset: ["start start", "end end"]
     })
-    const [m, setM] = useState<{vw: number; vh: number; cx: number; cy: number; r: number; titleHalf: number;} | null>(null)
+    const [m, setM] = useState<{vw: number; vh: number; cx: number; cy: number; r: number; titleHalf: number; nodeBottom: number;} | null>(null)
 
     useEffect(() => {
       const measure = () => {
@@ -61,7 +62,9 @@ export default function HeroJourney(){
         const inset = corner * 1.8 // gap
         const dot = corner * 0.8 // size
 
-        setM({vw, vh, cx: left + inset, cy: top + inset, r: dot, titleHalf: titleHalf})
+        const nodeBottom = top + rect.height + 28
+
+        setM({vw, vh, cx: left + inset, cy: top + inset, r: dot, titleHalf: titleHalf, nodeBottom})
       }
 
       measure()
@@ -79,19 +82,21 @@ export default function HeroJourney(){
     const titleHalf = m?.titleHalf?? 240
 
     // Transforms
+    const heroP = useTransform(scrollYProgress, [0, 0.55], [0, 1])
+    const stepP = useTransform(scrollYProgress, [0.55, 1], [0, 1])
 
     // Hero's circle clip
-    const radius = useTransform(scrollYProgress, [0, 0.7, 0.9], [coverR, 70, endR])
-    const cx = useTransform(scrollYProgress, [0, 0.7, 0.9], [vw/2, vw/2, endX])
-    const cy = useTransform(scrollYProgress, [0, 0.7, 0.9], [vh/2, vh/2, endY])
+    const radius = useTransform(heroP, [0, 0.7, 1], [coverR, 70, endR])
+    const cx = useTransform(heroP, [0, 0.7, 1], [vw/2, vw/2, endX])
+    const cy = useTransform(heroP, [0, 0.7, 1], [vh/2, vh/2, endY])
     const clip = useMotionTemplate`circle(${radius}px at ${cx}px ${cy}px)`
 
-    const heroScale = useTransform(scrollYProgress, [0, 0.7], [1, 1.5])
+    const heroScale = useTransform(heroP, [0, 0.7], [1, 1.5])
     const titleOpacity = useTransform(radius, [titleHalf * 1, titleHalf * 1.7], [0, 1])
 
     // Bank card
-    const cardOpacity = useTransform(scrollYProgress, [0.7, 0.9], [0, 1])
-    const cardY = useTransform(scrollYProgress, [0.7, 0.9], [40, 0])
+    const cardOpacity = useTransform(heroP, [0.7, 1], [0, 1])
+    const cardY = useTransform(heroP, [0.7, 1], [40, 0])
 
     // Mock logo switch up
     const gSize = useTransform(radius, (r) => r*2)
@@ -101,13 +106,38 @@ export default function HeroJourney(){
     const heatOpacity = useTransform(radius, [endR, endR*3], [0,1])
     const gradOpacity = useTransform(radius, [endR*3, endR], [0,1])
 
+    // Transaction journey
+    const STEPS = [
+        {label: "Tap", desc: "Kredo wakes up at terminal."},
+        {label: "Verify", desc: "Biometric handshake, without password."},
+        {label: "Encrypt", desc: "The heatwave seals the amount."},
+        {label: "Authorize", desc:"Settled before you lift your finger."},
+        {label: "Protected", desc: "Money that defends itself."},
+    ]
+
+    const nodeW = Math.min(vw * 0.42, 360)  // node width
+    const gap = vw *  0.04          // gap between nodes
+    const PITCH = nodeW + gap // node width + the gap 
+    const startX = (vw -nodeW)/2 //to center the first step
+    const lineOpacity = useTransform(stepP, [0, 0.01], [0, 1])
+
+    const [active, setActive] = useState(0)
+    useMotionValueEvent(stepP, "change", (v) => setActive(Math.round(v * (STEPS.length - 1))))
+
+    const targetX = useMotionValue(startX)
+    const smoothX = useSpring(targetX, {stiffness: 50, damping:15})
+    useEffect(() =>{
+        targetX.set(startX - active * PITCH)
+    }, [active, startX, PITCH])
+
     return(
 
-        <section ref={ref} className='w-full h-[500vh]'>
+        <section ref={ref} className='w-full h-[900vh]'>
             <div className="sticky top-0 h-screen overflow-hidden"> 
 
                 {/** Heatwave Hero */}
-                <motion.div style={{ clipPath: clip, opacity: heatOpacity }} className='absolute inset-0 z-30 pointer-events-none'>
+                <motion.div 
+                    style={{ clipPath: clip, opacity: heatOpacity }} className='absolute inset-0 z-30 pointer-events-none'>
                     <motion.div style={{ scale: heroScale }} className='w-full h-full'>
                         <Hero />
                     </motion.div>                    
@@ -124,8 +154,10 @@ export default function HeroJourney(){
                 </motion.div>
 
                 {/** Bank card */}
-                <motion.div ref={cardRef} style={{ opacity: cardOpacity, y: cardY }}
-                  className='absolute inset-0 m-auto w-90 h-57 z-20 rounded-2xl overflow-hidden'>
+                <motion.div 
+                    ref={cardRef} style={{ opacity: cardOpacity, y: cardY }}
+                    className='absolute inset-0 m-auto w-90 h-57 z-20 rounded-2xl overflow-hidden'>
+                    
                     <Gradient/>
                     <div className='absolute inset-0 z-50 flex flex-col h-full justify-between px-8 py-8 text-white'>
                         <div className='flex justify-end items-start'>
@@ -152,6 +184,29 @@ export default function HeroJourney(){
                         </div>
                     </div>
                 </motion.div>
+
+                {/** Transaction journey */}
+                <div className='absolute left-0 right-0 z-30 overflow-hidden' style={{ top: m?.nodeBottom }}>
+                    <motion.div style={{ x: smoothX, opacity: lineOpacity, gap: gap }} className='flex'>
+
+                        {STEPS.map((s: {label: string, desc: string}, i) => (
+                            <div key={s.label} style={{ width: nodeW }} className='shrink-0'>
+                                <div className='relative h-4 flex items-center justify-start'>
+                                    
+                                    <div style={{ width: PITCH, left: -gap/2 }} className={cn('absolute top-1/2 -translate-y-1/2 h-px', i<= active ? 'bg-foreground': 'bg-foreground/20')}/>
+                                        
+                                    <div className={cn('relative rounded-full mx-auto', i <= active ? 'bg-primary': 'bg-foreground/20', i === active ? 'h-4 w-4 shadow-white shadow-lg' : 'h-2 w-2')}/>
+                                </div>
+
+                                <p className={cn('text-sm text-white font-heading', i === active ? 'text-lg font-medium': 'opacity-50')}>{s.label}</p>
+                                <p className={cn('text-xs text-white/55', i===active ? 'text-[13px]': 'opacity-70')}>{s.desc}</p>
+                                
+                            </div>
+                            
+                            
+                        ))}
+                    </motion.div>
+                </div>
 
                 {/** Switched logo (floating) */}
                 <motion.div style={{ width: gSize, height: gSize, left: gLeft, top: gTop, borderRadius: '50%', opacity: gradOpacity, backgroundColor: "#C3DEFF" }} className='absolute z-40 pointer-events-none'/>
