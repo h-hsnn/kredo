@@ -8,7 +8,7 @@ interface RevealProps {
     delay?: number;
 }
 
-const yOffset = typeof window !== 'undefined' && window.innerWidth < 768 ? 20 : 40;
+const yOffset = typeof window !== 'undefined' && window.innerWidth < 768 ? 20 : 0;
 
 export default function Reveal({ children, delay=0 }: RevealProps) {
     const ref = useRef(null);
