@@ -1,8 +1,9 @@
 "use client"
 
 import { useEffect, useRef, useState } from 'react'
-import { motion, useMotionTemplate, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform } from 'motion/react'
+import { motion, useMotionTemplate, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform, animate, } from 'motion/react'
 import Heatwave from '../ui/Heatwave'
+import GradientASCII from '../ui/GradientASCII'
 import { Gradient } from '../ui/card-mesh'
 import { NfcIcon } from '../ui/nfc-icon'
 import { cn } from '@/lib/utils'
@@ -28,12 +29,32 @@ function Hero() {
     )
 }
 
+// ASCII gradient
+function ASCIIGrad(){
+    return (
+        
+        <div style={{ width: '100%', height: '600px', position: 'relative' }}>
+            <GradientASCII
+                colors={["#3d64b1","#f6f8ff","#a3c3e5","#5092da"]}
+                shape="horizon"
+                characters=" .·•●"
+                cellSize={18}
+                density={0.48}
+                glyphOpacity={0.7}
+                glow={1.5}
+                softness={1}
+                grain={0.21}
+            />
+        </div>
+    )
+}
 export default function HeroJourney(){
     
     // Refs
     const ref = useRef<HTMLDivElement>(null)
     const cardRef = useRef<HTMLDivElement>(null)
     const titleRef = useRef<HTMLHeadingElement>(null)
+    const emblemRef = useRef<HTMLDivElement>(null)
 
     // Hooks
     const { scrollYProgress } = useScroll({
@@ -128,7 +149,65 @@ export default function HeroJourney(){
     const smoothX = useSpring(targetX, {stiffness: 50, damping:15})
     useEffect(() =>{
         targetX.set(startX - active * PITCH)
-    }, [active, startX, PITCH])
+    }, [active, startX, PITCH, targetX])
+
+    // Step 0: Tap
+    const [inStepper, setInStepper] = useState(false)
+    useMotionValueEvent(stepP, "change", (v) => {
+        setInStepper(v > 0.02)
+    })
+
+    const atStep0 = active === 0 && inStepper
+    const prevAtStep0 = useRef(false)
+
+    useEffect(() => {
+        if (atStep0 && !prevAtStep0.current){
+            animate(
+                emblemRef.current, 
+                {
+                    scale: [1, 0.85, 1],
+                    
+                }, 
+                { duration: 0.5, ease: 'easeOut', times: [0, 0.35, 1]}
+            )
+        } 
+        prevAtStep0.current = atStep0
+    }, [atStep0])
+
+    // Step 1: Verify
+    const ROWS = 9
+    const COLS = 16
+    const atStep1 = active === 1 && inStepper
+
+    // Step 2: Encrypt
+    const REAL = "4567 0228 9942 7935"
+    const [display, setDisplay] = useState("")
+
+    const atStep2 = active >= 2 && inStepper
+
+    useEffect(() => { 
+        if (!atStep2) return
+        let i = 0
+        const id = setInterval(() => {
+            setDisplay(
+                REAL.split("").map((ch, idx) => {
+                    if (ch === " ") return " "
+                    const keepLast4 = idx >= REAL.length -4
+                    return idx < i && !keepLast4 ? "•" : ch
+            }).join("")
+            )
+            i++
+
+            if (i > REAL.length){
+                clearInterval(id)
+            }
+        }, 80);
+
+        return () => {
+            clearInterval(id)
+            setDisplay(REAL)
+        }
+    }, [atStep2])
 
     return(
 
@@ -153,19 +232,75 @@ export default function HeroJourney(){
                       </div>
                 </motion.div>
 
+                {/** Step 3: Authorized card */}
+                <motion.div
+                    className='absolute inset-0 z-10 m-auto w-90 h-57 rounded-2xl border border-foreground/25 bg-secondary/20 backdrop-blur-md flex items-start justify-center pt-3'
+                    animate={{
+                        y: active === 3 ? -28 : 0,
+                        opacity: active === 3 ? 1: 0,
+                    }}
+                    transition={{
+                        type: "spring",
+                        stiffness: 220,
+                        damping:30,
+                    }}
+                >
+                    <span className='text-[10px] tracking-[0.3em] uppercase text-primary'>Autorized</span>
+
+                </motion.div>
+
+                {/**STep 4: Protected */}
+                <motion.div
+                    className='absolute inset-0 z-10 pointer-events-none'
+                    animate={{ opacity: active >= 4 ? 1 : 0, }}
+                    transition={{
+                        type: "spring",
+                        stiffness: 90,
+                        damping: 20,
+                    }}
+                >
+                    <div className='w-full h-full'>
+                        <ASCIIGrad />
+                    </div>
+                    
+
+                </motion.div>
+
                 {/** Bank card */}
                 <motion.div 
                     ref={cardRef} style={{ opacity: cardOpacity, y: cardY }}
                     className='absolute inset-0 m-auto w-90 h-57 z-20 rounded-2xl overflow-hidden'>
                     
-                    <Gradient/>
+                    <Gradient />
+
+                    {atStep1 && (
+                        <div
+                            className='absolute inset-0 grid'
+                            style={{ gridTemplateColumns: `repeat(${COLS}, 1fr)`, gridTemplateRows: `repeat(${ROWS}, 1fr)`, }}
+                        >
+
+                            {Array.from({ length: ROWS }).map((_, r) => 
+                                Array.from({ length: COLS }).map((_, c) => (
+                                    <motion.div
+                                        key={`${r}-${c}`}    
+                                        className='bg-foreground'
+                                        initial={{ opacity: 0 }}
+                                        animate={{ opacity: [0, 0.5, 0], }}
+                                        transition={{ delay: (r+c) * 0.05, duration: 0.7, ease: "easeOut" }}
+                                    />
+                                ))
+                            )}
+
+                        </div>
+                    )}
+
                     <div className='absolute inset-0 z-50 flex flex-col h-full justify-between px-8 py-8 text-white'>
                         <div className='flex justify-end items-start'>
                             <NfcIcon stroke='#C3DEFF' />
                         </div>
 
                         <div className='font-mono font-extralight text-xl tracking-widest emboss mt-auto mb-4'>
-                            4567 0228 9942 7935
+                            {display}
                         </div>
 
                         <div className='flex justify-between items-end text-[8px]'>
@@ -208,8 +343,12 @@ export default function HeroJourney(){
                     </motion.div>
                 </div>
 
-                {/** Switched logo (floating) */}
-                <motion.div style={{ width: gSize, height: gSize, left: gLeft, top: gTop, borderRadius: '50%', opacity: gradOpacity, backgroundColor: "#C3DEFF" }} className='absolute z-40 pointer-events-none'/>
+                {/** Emblem (floating) */}
+                <motion.div 
+                    ref={emblemRef}
+                    style={{ width: gSize, height: gSize, left: gLeft, top: gTop, borderRadius: '50%', opacity: gradOpacity, backgroundColor: "#fff" }} 
+                    className={cn('absolute z-40 pointer-events-none')}
+                />
                 
             </div>
         </section>
