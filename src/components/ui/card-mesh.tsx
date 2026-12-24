@@ -5,15 +5,15 @@ const config = parseConfig({
     "seed": 1903357532,
     "shape": "band",
     "center": [
-      0.39,
-      0.4
+      0.16,
+      0.25
     ],
     "size": [
       1,
-      0.75
+      0.91
     ],
     "roundness": 0.16,
-    "softness": 0.59,
+    "softness": 0.6,
     "rotation": 0,
     "rampDirection": 0.64,
     "angle": 94,
@@ -21,12 +21,10 @@ const config = parseConfig({
     "warpScale": 0.5,
     "palette": [
       "#ffffff",
-      "#5188c8",
-      "#1b3a5f",
-      "#102d50",
-      "#1b3a5f",
-      "#2e4f76",
-      "#3b6aa0"
+      "#a3c3e5",
+      "#5fa5f0",
+      "#3d64b1",
+      "#23457d"
     ],
     "background": "#030c16",
     "mesh": [
@@ -84,7 +82,7 @@ const config = parseConfig({
 
 export function Gradient() {
   return (
-    <div style={{ width: "100%", aspectRatio: "1024 / 732" }}>
+    <div style={{ width: "100%", aspectRatio: "360 / 228" }}>
       <Hazeglow config={config} />
     </div>
   );
