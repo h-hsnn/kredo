@@ -1,10 +1,9 @@
+import About from "@/components/layout/about-page"
+
 export default function AboutPage() {
-    return(
-        <div>
-            <main className="min-h-screen pt-32 px-6 max-w-4xl mx-auto">
-                <h1 className="text-4xl font-heading mb-4">About</h1>
-                <p className="text-muted-foreground">Content coming soon.</p>
-            </main>
-        </div>
-    );
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <About />
+    </div>
+  )
 }
