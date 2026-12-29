@@ -164,10 +164,7 @@ export default function HeroJourney(){
         if (atStep0 && !prevAtStep0.current){
             animate(
                 emblemRef.current, 
-                {
-                    scale: [1, 0.85, 1],
-                    
-                }, 
+                { scale: [1, 0.85, 1], }, 
                 { duration: 0.5, ease: 'easeOut', times: [0, 0.35, 1]}
             )
         } 
@@ -181,7 +178,7 @@ export default function HeroJourney(){
 
     // Step 2: Encrypt
     const REAL = "4567 0228 9942 7935"
-    const [display, setDisplay] = useState("")
+    const [display, setDisplay] = useState(REAL)
 
     const atStep2 = active >= 2 && inStepper
 
