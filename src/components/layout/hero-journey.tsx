@@ -232,6 +232,7 @@ export default function HeroJourney(){
                 {/** Step 3: Authorized card */}
                 <motion.div
                     className='absolute inset-0 z-10 m-auto w-90 h-57 rounded-2xl border border-foreground/25 bg-secondary/20 backdrop-blur-md flex items-start justify-center pt-3'
+                    initial={{ opacity: 0, y: -28 }}
                     animate={{
                         y: active === 3 ? -28 : 0,
                         opacity: active === 3 ? 1: 0,
@@ -249,6 +250,7 @@ export default function HeroJourney(){
                 {/**STep 4: Protected */}
                 <motion.div
                     className='absolute inset-0 z-10 pointer-events-none'
+                    initial={{ opacity: 0 }}
                     animate={{ opacity: active >= 4 ? 1 : 0, }}
                     transition={{
                         type: "spring",
@@ -266,7 +268,7 @@ export default function HeroJourney(){
                 {/** Bank card */}
                 <motion.div 
                     ref={cardRef} style={{ opacity: cardOpacity, y: cardY }}
-                    className='absolute inset-0 m-auto w-90 h-57 z-20 rounded-2xl overflow-hidden'>
+                    className='absolute inset-0 m-auto w-90 h-57 z-20 rounded-2xl overflow-hidden '>
                     
                     <Gradient />
 
